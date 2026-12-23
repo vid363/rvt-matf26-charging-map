@@ -44,6 +44,19 @@ services:
       retries: 10
       start_period: 5s
 
+ # Web console for MiniStack that looks like the AWS Console: http://localhost:4577
+  stackdeck:
+    image: ghcr.io/liammizrahi/stackdeck:26.0.4
+    ports:
+      - "4577:4577"
+    environment:
+      AWS_ENDPOINT_URL: http://ministack:4566
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+    depends_on:
+      ministack:
+        condition: service_healthy
   # Used by the bin/ wrappers (node, npm, npx, sls). Not started by `docker compose up`.
   node:
     <<: *node
