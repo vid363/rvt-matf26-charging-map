@@ -58,11 +58,15 @@ functions:
     timeout: 30
     environment: 
       OCM_API_KEY: ${env:OCM_API_KEY}
-    # events:
-    #   - schedule: rate(5 minutes)
+    events:
+      - schedule: rate(5 minutes)
   
-  # getChargers:
-  #   handler: functions/get_chargers.handler
+  getChargers:
+    handler: functions/get_chargers.handler
+    events:
+      - httpApi:
+          path: /chargers
+          method: get
 
 # TODO: the AWS resources, as CloudFormation.
 #   - the DynamoDB table for the chargers, with a GSI for searching by town
