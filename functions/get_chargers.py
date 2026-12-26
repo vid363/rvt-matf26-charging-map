@@ -10,4 +10,7 @@ def handler(event, context):
     #       and normalize it exactly the way sync_chargers did when writing.
     # TODO: Query the table's GSI for that town. Not a Scan: it would read the whole table.
     # TODO: return json_response(200, {...}) with the chargers and how many there are
+
+    
+
     raise NotImplementedError

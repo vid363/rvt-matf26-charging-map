@@ -5,7 +5,7 @@
 #
 # Same project name as the lessons: starting this folder replaces their MiniStack
 # instead of failing on an already allocated port 4566.
-name: hello-lambda
+name: rvt-charging-map
 
 x-env: &env
   # Dummy credentials - MiniStack accepts anything.
