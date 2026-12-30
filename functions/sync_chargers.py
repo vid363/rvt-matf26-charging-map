@@ -15,8 +15,8 @@ OCM_API_KEY = os.environ["OCM_API_KEY"]
 
 def fetch_chargers():
     """Downloads every charger in Serbia from Open Charge Map, as a list of dicts."""
-    # TODO: the same URL you called with curl: key, countrycode, maxresults, compact, verbose.
-    #       The key comes from os.environ["OCM_API_KEY"], never write it into the code.
+    #TODO Look into query params for api call to optimize
+
     headers = { 
         "X-API-KEY": OCM_API_KEY,
         "User-Agent": "ev-chargers-matf/1.0",
@@ -31,24 +31,16 @@ def fetch_chargers():
 
     try:
         with urllib.request.urlopen(request) as response:
-            logging.info(response)
             return json.load(response)
     except Exception as err:
         raise err
 
-    # TODO: download it with urllib.request and return json.load(response)
-
 
 def to_item(charger):
     """One OCM charger (see docs/ocm-primer.json) -> one item for our DynamoDB table."""
-    # TODO: keep only what the page needs ("Prikaz na mapi" in projekat.pdf):
-    #       chargerId (the primary key, a string), town (town_from_address, for searching), townRaw (as OCM wrote it),
-    #       title, addressLine1, postcode, latitude, longitude, numberOfPoints, isRecentlyVerified
-    # Hint: boto3 refuses Python floats; DynamoDB numbers must be Decimal(str(value)).
-    # Hint: DynamoDB refuses an empty string as an index key.
     address = charger["AddressInfo"]
 
-
+    #TODO Add geohash for faster lookup
     item = {
         "chargerId": str(charger["ID"]),
         "town": town_from_address(address),
@@ -66,10 +58,6 @@ def to_item(charger):
 
 
 def handler(event, context):
-    # TODO: fetch the chargers, turn each one into an item and write them all into the table.
-    #       table.batch_writer() writes many items at once.
-    # TODO: return something short to look at in the logs, for example how many chargers were written
-
     try:
         data = fetch_chargers()
         with table.batch_writer() as batch:
