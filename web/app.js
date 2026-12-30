@@ -11,17 +11,50 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
 }).addTo(map);
 const markers = L.layerGroup().addTo(map);
 
-// TODO: the popup for one charger: naziv, adresa, grad i poštanski broj, broj priključaka, verifikovan, ID.
-//       Write "N/A" when a value is missing. Use textContent, not innerHTML: the text comes from OCM.
-// const popupFor = (charger) => { ... };
+const orNA = (value) => value ?? "N/A";
 
-// TODO: one marker per charger, L.marker([latitude, longitude]).bindPopup(...).addTo(markers),
-//       zoom the map to them (map.fitBounds) and write "Prikazano N punjača" into status.
-// const showChargers = (data) => { ... };
+const popupFor = (charger) => { 
+  const popup = document.createElement("div");
+  const title = document.createElement("strong");
+  title.textContent = orNA(charger.title);
+  popup.append(title);
+
+  const verified = { true: "Da", false: "Ne" }[charger.isRecentlyVerified];
+  const lines = [
+    `Adresa: ${orNA(charger.addressLine1)}`,
+    `Grad: ${orNA(charger.townRaw ?? charger.town)}, ${orNA(charger.postcode)}`,
+    `Broj priključaka: ${orNA(charger.numberOfPoints)}`,
+    `Verifikovan: ${orNA(verified)}`,
+    `ID: ${charger.chargerId}`,
+  ];
+  for (const line of lines) {
+    const row = document.createElement("div");
+    row.textContent = line;
+    popup.append(row);
+  }
+  return popup;
+};
+
+const showChargers = ({ count, chargers }) => {
+  markers.clearLayers();
+  for (const charger of chargers) {
+    L.marker([charger.latitude, charger.longitude]).bindPopup(popupFor(charger)).addTo(markers);
+  }
+
+  if (chargers.length > 0) {
+    map.fitBounds(chargers.map((c) => [c.latitude, c.longitude]), { maxZoom: 14, padding: [40, 40] });
+  } else {
+    map.setView(SERBIA_CENTER, 7);
+  }
+  status.textContent = `Prikazano ${count} punjača`;
+};
 
 const loadChargers = async (town) => {
-  // TODO: GET `${API_URL}/chargers?town=...` with fetch, then showChargers(...) with the answer
-  status.textContent = `TODO: pretraga za "${town}" još nije napravljena`;
+  status.textContent = "Učitavanje...";
+  const response = await fetch(`${API_URL}/chargers?${new URLSearchParams({ town })}`);
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message);
+  showChargers(data);
 };
 
 document.querySelector("#search").addEventListener("submit", (event) => {

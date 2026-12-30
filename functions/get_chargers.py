@@ -20,4 +20,4 @@ def handler(event, context):
         KeyConditionExpression=Key('town').eq(town)
     )
 
-    return json_response(200, {"data": result})
+    return json_response(200, {"count": len(result["Items"]), "chargers": result["Items"]})
