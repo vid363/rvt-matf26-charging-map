@@ -8,6 +8,7 @@ from decimal import Decimal
 
 from functions.db import table
 from functions.towns import town_from_address
+from functions.responses import json_response
 
 OCM_URL = "https://api.openchargemap.io/v3/poi"
 OCM_API_KEY = os.environ["OCM_API_KEY"]
@@ -30,7 +31,7 @@ def fetch_chargers():
     request = urllib.request.Request(f"{OCM_URL}?{urllib.parse.urlencode(query_params)}", headers=headers)
 
     try:
-        with urllib.request.urlopen(request) as response:
+        with urllib.request.urlopen(request, timeout=20) as response:
             return json.load(response)
     except Exception as err:
         raise err
@@ -65,9 +66,14 @@ def handler(event, context):
                 batch.put_item(Item=to_item(charger))
     except urllib.error.HTTPError as err:
         logging.error(f"{err.url} | status_code {err.code} | reason: {err.reason}")
-        raise err
+        if "requestContext" not in event:
+            raise err
+        return json_response(500, {"message": "OCM trenutno nije dostupan"})
     except Exception as err:
         logging.error(f"The following exception occurred: {str(err)}")
-        raise err
+        if "requestContext" not in event:
+            raise err
+        return json_response(500, {"message": "Neocekivana greska"})
 
-    return {"status": "SUCCESS", "numberOfChargers": len(data)}
+    # return {"status": "SUCCESS", "numberOfChargers": len(data)}
+    return json_response(200, {"status": "SUCCESS", "numberOfChargers": len(data)})

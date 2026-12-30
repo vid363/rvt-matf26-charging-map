@@ -19,6 +19,7 @@ provider:
         - http://chargers-web-${sls:stage}.s3-website.localhost:4566
       allowedMethods:
         - GET
+        - POST
   iam:
     role:
       statements:
@@ -55,6 +56,9 @@ functions:
       OCM_API_KEY: ${env:OCM_API_KEY}
     events:
       - schedule: rate(5 minutes)
+      - httpApi:
+          path: /chargers/sync
+          method: post
   
   getChargers:
     handler: functions/get_chargers.handler

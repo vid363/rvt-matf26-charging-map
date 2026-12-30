@@ -6,6 +6,7 @@ const status = document.querySelector("#status");
 const filterToggle = document.querySelector("#filter-toggle");
 const filterMenu = document.querySelector("#filter-menu");
 const filterForm = document.querySelector("#filter-form");
+const syncButton = document.querySelector("#sync");
 
 // The applied filters, as API parameters. Changing the menu does nothing until "Primeni".
 let filters = {};
@@ -65,11 +66,13 @@ const loadChargers = async (town, filters) => {
   showChargers(data);
 };
 
+const showError = (error) => {
+  status.textContent = `Greška: ${error.message}. Detalji su u konzoli browsera.`;
+};
+
 const search = () => {
-  loadChargers(document.querySelector("#town").value, filters).catch((error) => {
-    status.textContent = `Greška: ${error.message}. Detalji su u konzoli browsera.`;
-  });
-}
+  loadChargers(document.querySelector("#town").value, filters).catch(showError);
+};
 
 document.querySelector("#search").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -103,8 +106,25 @@ filterForm.addEventListener("submit", (event) => {
 // type="reset" empties the fields by itself.
 filterForm.addEventListener("reset", () => applyFilters({}));
 
+// Downloads the newest data from OCM into the table, then shows the same search again.
+syncButton.addEventListener("click", async () => {
+  syncButton.disabled = true;
+  status.textContent = "Osvežavanje podataka...";
+  try {
+    const response = await fetch(`${API_URL}/chargers/sync`, { method: "POST" });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message);
+    await loadChargers(document.querySelector("#town").value, filters);
+  } catch (error) {
+    showError(error);
+  } finally {
+    syncButton.disabled = false;
+  }
+});
+
 if (API_URL) {
   search()
 } else {
+  syncButton.disabled = true;
   status.textContent = "Dodaj ?api=<URL iz npm run url> na kraj adrese stranice.";
 }
