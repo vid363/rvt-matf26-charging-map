@@ -7,15 +7,7 @@ from functions.towns import normalize_town
 
 
 def handler(event, context):
-    #TODO Optimize query, accept geohashing
-
     params = event.get("queryStringParameters") or {}
-
-    # Serbia doesn't have many chargers (at the time of this project, 128),
-    # so scanning the table and returning all is acceptable in this case.
-    # For expanding beyond Serbia, probably better to return nearest chargers
-    #  according to the current view of the map
-
     town = params.get("town") or ""
     verified = params.get("verified") or ""
     min_points = params.get("minPoints") or "0"
@@ -40,6 +32,10 @@ def handler(event, context):
             **options
         )
     else:
+        # Serbia doesn't have many chargers (at the time of this project, 128),
+        # so scanning the table and returning all is acceptable in this case.
+        # For expanding beyond Serbia, probably better to return nearest chargers
+        #  according to the current view of the map
         result = table.scan(**options)
 
     return json_response(200, {"count": len(result["Items"]), "chargers": result["Items"]})

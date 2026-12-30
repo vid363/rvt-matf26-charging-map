@@ -17,7 +17,6 @@ OCM_API_KEY = os.environ["OCM_API_KEY"]
 
 def fetch_chargers():
     """Downloads every charger in Serbia from Open Charge Map, as a list of dicts."""
-    #TODO Look into query params for api call to optimize
 
     headers = { 
         "X-API-KEY": OCM_API_KEY,
@@ -81,5 +80,4 @@ def handler(event, context):
             raise err
         return json_response(500, {"message": "Neocekivana greska"})
 
-    # return {"status": "SUCCESS", "numberOfChargers": len(data)}
     return json_response(200, {"status": "SUCCESS", "numberOfChargers": len(data)})
