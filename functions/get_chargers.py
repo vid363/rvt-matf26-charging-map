@@ -8,16 +8,18 @@ from functions.towns import normalize_town
 def handler(event, context):
     #TODO Optimize query, accept geohashing
 
-    town = event["queryStringParameters"].get("town")
+    town = (event.get("queryStringParameters") or {}).get("town")
 
-    if town is None:
-        return json_response(400, {"message": "No town provided"})
-
-    town = normalize_town(town)
-
-    result = table.query(
-        IndexName='TownIndex',
-        KeyConditionExpression=Key('town').eq(town)
-    )
+    # Serbia doesn't have many chargers (at the time of this project, 128),
+    # so scanning the table and returning all is acceptable in this case.
+    # For expanding beyond Serbia, probably better to return nearest chargers
+    #  according to the current view of the map
+    if town:
+        result = table.query(
+            IndexName='TownIndex',
+            KeyConditionExpression=Key('town').eq(normalize_town(town))
+        )
+    else:
+        result = table.scan()
 
     return json_response(200, {"count": len(result["Items"]), "chargers": result["Items"]})

@@ -24,7 +24,7 @@ def fetch_chargers():
 
     query_params = {
         "countrycode": "RS",
-        "maxresults": 100,
+        "maxresults": 1000,
     }
 
     request = urllib.request.Request(f"{OCM_URL}?{urllib.parse.urlencode(query_params)}", headers=headers)
@@ -70,4 +70,4 @@ def handler(event, context):
         logging.error(f"The following exception occurred: {str(err)}")
         raise err
 
-    return {"status": "SUCCESS", "numberOfChargers": len(data)}    
+    return {"status": "SUCCESS", "numberOfChargers": len(data)}

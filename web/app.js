@@ -51,19 +51,26 @@ const showChargers = ({ count, chargers }) => {
 
 const loadChargers = async (town) => {
   status.textContent = "Učitavanje...";
-  const response = await fetch(`${API_URL}/chargers?${new URLSearchParams({ town })}`);
+  const query = town.trim() ? `?${new URLSearchParams({ town })}` : ""
+  const response = await fetch(`${API_URL}/chargers${query}`);
   const data = await response.json();
   if (!response.ok) throw new Error(data.message);
   showChargers(data);
 };
 
-document.querySelector("#search").addEventListener("submit", (event) => {
-  event.preventDefault();
+const search = () => {
   loadChargers(document.querySelector("#town").value).catch((error) => {
     status.textContent = `Greška: ${error.message}. Detalji su u konzoli browsera.`;
   });
+}
+
+document.querySelector("#search").addEventListener("submit", (event) => {
+  event.preventDefault();
+  search()
 });
 
-if (!API_URL) {
+if (API_URL) {
+  search()
+} else {
   status.textContent = "Dodaj ?api=<URL iz npm run url> na kraj adrese stranice.";
 }
