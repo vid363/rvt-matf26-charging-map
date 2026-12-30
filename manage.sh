@@ -12,7 +12,7 @@ Usage: ./manage.sh <command>
   env up                      start MiniStack and StackDeck
   env down                    stop them (MiniStack loses all its data)
   env restart                 down, then up
-  deploy                      deploy everything from serverless.yml
+  deploy                      deploy everything from serverless.yml and fill the tables
   upload                      upload web/ to the S3 bucket
   url                         print the API route and the page address
   invoke <function> [args]    run a Lambda, e.g. ./manage.sh invoke syncChargers
@@ -48,7 +48,8 @@ case "$1" in
             *) echo "Invalid argument for env: '$2'" >&2; usage >&2; exit 1 ;;
         esac
         ;;
-    deploy) bin/npm run deploy ;;
+    # The sync fills both tables, so the map has data right after the first deploy.
+    deploy) bin/npm run deploy && bin/npm run invoke -- syncChargers ;;
     upload) bin/npm run upload ;;
     url) show_url ;;
     invoke)

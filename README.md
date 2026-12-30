@@ -49,26 +49,20 @@ Ports 4566 and 4577 must be free.
    ./manage.sh env up
    ```
 
-2. Deploy the table, Lambda functions, API and S3 bucket:
+2. Deploy the tables, Lambda functions, API and S3 bucket. This also downloads the chargers and towns into the
+   database; the chargers are then refreshed automatically every 5 minutes:
 
    ```sh
    ./manage.sh deploy
    ```
 
-3. Download the chargers into the database. This also happens automatically every 5 minutes, but running it
-   now means you do not have to wait for the first time:
-
-   ```sh
-   ./manage.sh invoke syncChargers
-   ```
-
-4. Upload the web page to the S3 bucket:
+3. Upload the web page to the S3 bucket:
 
    ```sh
    ./manage.sh upload
    ```
 
-5. Print the addresses, then open the one marked `Page` in the browser:
+4. Print the addresses, then open the one marked `Page` in the browser:
 
    ```sh
    ./manage.sh url
@@ -77,7 +71,7 @@ Ports 4566 and 4577 must be free.
 Or all of it with one command, starting from a clean environment:
 
 ```sh
-./manage.sh env restart && ./manage.sh deploy && ./manage.sh invoke syncChargers && ./manage.sh upload && ./manage.sh url
+./manage.sh env restart && ./manage.sh deploy && ./manage.sh upload && ./manage.sh url
 ```
 
 MiniStack keeps everything in memory. After `env down` or `env restart`, repeat all the steps above. The API
@@ -95,7 +89,7 @@ also gets a new address, so use the new link from `./manage.sh url`.
 | Command | What it does |
 |---|---|
 | `./manage.sh env up` / `down` / `restart` | Starts / stops / restarts MiniStack and StackDeck |
-| `./manage.sh deploy` | Deploys everything from `serverless.yml` |
+| `./manage.sh deploy` | Deploys everything from `serverless.yml` and fills the tables |
 | `./manage.sh invoke <function>` | Runs a Lambda function (`syncChargers` or `getChargers`) |
 | `./manage.sh upload` | Uploads `web/` to the S3 bucket |
 | `./manage.sh url` | Prints the API and page addresses |
