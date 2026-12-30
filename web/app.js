@@ -3,6 +3,12 @@ const API_URL = new URLSearchParams(location.search).get("api");
 const SERBIA_CENTER = [44.0165, 21.0059];
 
 const status = document.querySelector("#status");
+const filterToggle = document.querySelector("#filter-toggle");
+const filterMenu = document.querySelector("#filter-menu");
+const filterForm = document.querySelector("#filter-form");
+
+// The applied filters, as API parameters. Changing the menu does nothing until "Primeni".
+let filters = {};
 
 // The map of Serbia, with OpenStreetMap tiles. The markers go into one group, so they are easy to clear.
 const map = L.map("map").setView(SERBIA_CENTER, 7);
@@ -49,17 +55,18 @@ const showChargers = ({ count, chargers }) => {
   status.textContent = `Prikazano ${count} punjača`;
 };
 
-const loadChargers = async (town) => {
+const loadChargers = async (town, filters) => {
   status.textContent = "Učitavanje...";
-  const query = town.trim() ? `?${new URLSearchParams({ town })}` : ""
-  const response = await fetch(`${API_URL}/chargers${query}`);
+  const params = new URLSearchParams(filters)
+  if (town.trim()) params.set("town", town)
+  const response = await fetch(`${API_URL}/chargers?${params}`);
   const data = await response.json();
   if (!response.ok) throw new Error(data.message);
   showChargers(data);
 };
 
 const search = () => {
-  loadChargers(document.querySelector("#town").value).catch((error) => {
+  loadChargers(document.querySelector("#town").value, filters).catch((error) => {
     status.textContent = `Greška: ${error.message}. Detalji su u konzoli browsera.`;
   });
 }
@@ -68,6 +75,33 @@ document.querySelector("#search").addEventListener("submit", (event) => {
   event.preventDefault();
   search()
 });
+
+const setMenuOpen = (open) => {
+  filterMenu.hidden = !open;
+  filterToggle.setAttribute("aria-expanded", open);
+};
+
+const applyFilters = (newFilters) => {
+  filters = newFilters;
+  const active = Object.keys(filters).length;
+  filterToggle.textContent = active ? `Filteri (${active})` : "Filteri";
+  setMenuOpen(false);
+  if (API_URL) search();
+};
+
+filterToggle.addEventListener("click", () => setMenuOpen(filterMenu.hidden));
+
+filterForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const minPoints = document.querySelector("#min-points").value;
+  applyFilters({
+    ...(document.querySelector("#verified").checked && { verified: "true" }),
+    ...(minPoints && { minPoints }),
+  });
+});
+
+// type="reset" empties the fields by itself.
+filterForm.addEventListener("reset", () => applyFilters({}));
 
 if (API_URL) {
   search()

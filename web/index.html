@@ -15,6 +15,19 @@
         <button>Pretraži</button>
       </form>
       <p id="status"></p>
+      <div id="filter">
+        <button id="filter-toggle" type="button" aria-expanded="false" aria-controls="filter-menu">Filteri</button>
+        <div id="filter-menu" hidden>
+          <form id="filter-form" autocomplete="off">
+            <label><input id="verified" type="checkbox" /> Samo verifikovani</label>
+            <label>Najmanje priključaka <input id="min-points" type="number" min="1" step="1" placeholder="npr. 2" /></label>
+            <div class="actions">
+              <button>Primeni</button>
+              <button type="reset">Obriši filtere</button>
+            </div>
+          </form>
+        </div>
+      </div>
     </header>
 
     <main id="map"></main>
