@@ -27,9 +27,11 @@ const popupFor = (charger) => {
   popup.append(title);
 
   const verified = { true: "Da", false: "Ne" }[charger.isRecentlyVerified];
+  // nearestTown: OCM has no town for this charger, so the sync found the closest one.
+  const town = charger.nearestTown ? `${charger.nearestTown} (najbliži)` : (charger.townRaw ?? charger.town);
   const lines = [
     `Adresa: ${orNA(charger.addressLine1)}`,
-    `Grad: ${orNA(charger.townRaw ?? charger.town)}, ${orNA(charger.postcode)}`,
+    `Grad: ${orNA(town)}, ${orNA(charger.postcode)}`,
     `Broj priključaka: ${orNA(charger.numberOfPoints)}`,
     `Verifikovan: ${orNA(verified)}`,
     `ID: ${charger.chargerId}`,

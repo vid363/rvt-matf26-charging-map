@@ -12,6 +12,7 @@ provider:
   stage: local
   environment:
     TABLE_NAME: chargers-${sls:stage}
+    TOWNS_TABLE_NAME: towns-${sls:stage}
 
   httpApi:
     cors:
@@ -31,6 +32,7 @@ provider:
           Resource:
             - !GetAtt ChargersTable.Arn
             - !Join ["/", [!GetAtt ChargersTable.Arn, "index", "*"]]
+            - !GetAtt TownsTable.Arn
 
 # Only the Python code goes into the Lambdas' zip.
 package:
@@ -89,7 +91,20 @@ resources:
             Projection:
               ProjectionType: ALL
         BillingMode: PAY_PER_REQUEST
-    
+
+    # Cities and towns from OpenStreetMap, for chargers that have no town in the OCM data.
+    TownsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: towns-${sls:stage}
+        AttributeDefinitions:
+          - AttributeName: town
+            AttributeType: S
+        KeySchema:
+          - AttributeName: town
+            KeyType: HASH
+        BillingMode: PAY_PER_REQUEST
+
     WebBucket:
       Type: AWS::S3::Bucket
       Properties:
